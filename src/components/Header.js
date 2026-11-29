@@ -11,10 +11,9 @@ import { auth } from "@/app/firebase";
 const Header = () => {
 	const { user, loggedIn } = useAuth();
 	const logout = async () => await signOut(auth);
-
 	return (
 		loggedIn && (
-			<Navbar expand="md" sticky="top" className="app-navbar py-3">
+			<Navbar expand="lg" sticky="top" className="app-navbar py-3">
 				<Container>
 					<Navbar.Brand href="/">
 						BookSwap<span className="brand-dot">.</span>
@@ -23,13 +22,13 @@ const Header = () => {
 					<Navbar.Toggle aria-controls="main-nav" />
 
 					<Navbar.Collapse id="main-nav">
-						<Nav className="me-auto gap-md-1">
+						<Nav className="me-auto gap-lg-1">
 							<Nav.Link href="/">Browse</Nav.Link>
 							<Nav.Link href="/my-books">My Books</Nav.Link>
 							<Nav.Link href="/requests">Requests</Nav.Link>
 						</Nav>
 
-						<div className="user-info d-flex align-items-center gap-2 gap-md-3 mt-3 mt-md-0">
+						<div className="user-info d-flex align-items-center gap-2 gap-lg-3 mt-3 mt-lg-0 pb-2 pb-lg-0">
 							<Button href="/book/add" size="sm">
 								+ Add Book
 							</Button>

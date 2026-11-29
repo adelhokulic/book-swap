@@ -92,6 +92,18 @@ a {
 	font-weight: 600;
 }
 
+.btn-outline-primary {
+	--bs-btn-color: var(--accent-text);
+	--bs-btn-border-color: var(--brand);
+	--bs-btn-hover-bg: var(--brand);
+	--bs-btn-hover-border-color: var(--brand);
+	--bs-btn-active-bg: var(--brand-hover);
+	--bs-btn-active-border-color: var(--brand-hover);
+	--bs-btn-disabled-color: var(--accent-text);
+	--bs-btn-disabled-border-color: var(--brand);
+	font-weight: 600;
+}
+
 .form-control:focus,
 .form-select:focus {
 	border-color: var(--brand);
@@ -133,15 +145,40 @@ a {
 	background: var(--accent-soft);
 }
 
-@media (min-width: 768px) {
-	.app-navbar .nav-link {
-		padding-left: 0.75rem;
-		padding-right: 0.75rem;
+/* Linkovi imaju malo prostora i u otvorenom hamburger meniju i u redu */
+.app-navbar .nav-link {
+	padding-left: 0.75rem;
+	padding-right: 0.75rem;
+}
+
+/* Otvoren hamburger meni (ispod 992px): linkovi jedan ispod drugog, odvojeni od loga */
+@media (max-width: 991.98px) {
+	.app-navbar .navbar-collapse {
+		margin-top: 0.75rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--bs-border-color-translucent);
+	}
+
+	.app-navbar .user-email {
+		max-width: none;
+		flex-grow: 1;
 	}
 }
 
 .app-navbar .navbar-toggler {
+	padding: 0.4rem 0.6rem;
 	border-color: var(--bs-border-color);
+}
+
+/* Ikona ☰ — Bootstrapova default ikona je tamna i ne vidi se u dark modu */
+.app-navbar {
+	--bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+@media (prefers-color-scheme: dark) {
+	.app-navbar {
+		--bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28222, 226, 230, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+	}
 }
 
 .app-navbar .navbar-toggler:focus {
@@ -175,6 +212,192 @@ a {
 	font-size: 0.9rem;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* ---------- Stranice ---------- */
+
+.page-main {
+	flex-grow: 1;
+	padding-top: 2rem;
+	padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+	.page-main {
+		padding-top: 3rem;
+		padding-bottom: 5rem;
+	}
+}
+
+.form-page {
+	max-width: 760px;
+}
+
+.back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 1.5rem;
+	color: var(--bs-secondary-color);
+	font-weight: 600;
+	transition:
+		color 0.2s ease,
+		transform 0.2s ease;
+}
+
+.back-link:hover {
+	color: var(--accent-text);
+	transform: translateX(-3px);
+}
+
+.back-link:focus-visible {
+	outline: 2px solid var(--accent-text);
+	outline-offset: 2px;
+}
+
+.section-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 2.5rem 0 1.5rem;
+}
+
+.section-subtitle {
+	margin: 0;
+	color: var(--bs-secondary-color);
+}
+
+.loading-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	padding: 3rem 1rem;
+	color: var(--bs-secondary-color);
+}
+
+.empty-state {
+	padding: 3rem 1.5rem;
+	color: var(--bs-secondary-color);
+	text-align: center;
+	background: var(--card-bg);
+	border: 1px dashed var(--bs-border-color);
+	border-radius: var(--radius-xl);
+}
+
+/* ---------- Kartica knjige ---------- */
+
+.book-card {
+	height: 100%;
+	background: var(--card-bg);
+	border: 1px solid var(--bs-border-color-translucent);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--card-shadow);
+	animation: fade-up 0.5s ease backwards;
+	transition:
+		transform 0.25s ease,
+		box-shadow 0.25s ease,
+		border-color 0.25s ease;
+}
+
+.book-card:hover {
+	transform: translateY(-4px);
+	border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+	box-shadow: var(--card-shadow-hover);
+}
+
+.col:nth-child(2) > .book-card {
+	animation-delay: 0.06s;
+}
+
+.col:nth-child(3) > .book-card {
+	animation-delay: 0.12s;
+}
+
+.col:nth-child(n + 4) > .book-card {
+	animation-delay: 0.18s;
+}
+
+.book-card__genre {
+	padding: 0.25rem 0.7rem;
+	color: var(--accent-text);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	background: var(--accent-soft);
+	border-radius: 999px;
+}
+
+.book-card__title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	margin-bottom: 0.25rem;
+	font-size: 1.2rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+
+.book-card__author {
+	margin: 0;
+	color: var(--bs-secondary-color);
+	font-style: italic;
+}
+
+.book-card__description {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+	margin: 0;
+	color: var(--bs-secondary-color);
+	font-size: 0.95rem;
+	line-height: 1.5;
+}
+
+.book-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+	padding: 0.75rem 0 0;
+	font-size: 0.9rem;
+	font-weight: 600;
+	list-style: none;
+	border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.book-card__meta-label {
+	display: block;
+	color: var(--bs-secondary-color);
+	font-size: 0.75rem;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.book-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: auto;
+}
+
+.book-card__actions:empty {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.book-card:hover {
+		transform: none;
+	}
 }
 
 /* ---------- Forme ---------- */
