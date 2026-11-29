@@ -578,6 +578,122 @@ a {
 	}
 }
 
+/* ---------- Stranica knjige ---------- */
+
+.not-found {
+	display: flex;
+	flex-grow: 1;
+	align-items: center;
+	justify-content: center;
+	padding: 4rem 1rem;
+	color: var(--bs-secondary-color);
+	font-weight: 800;
+	text-align: center;
+}
+
+.book-detail,
+.swap-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: 1.75rem;
+	background: var(--card-bg);
+	border: 1px solid var(--bs-border-color-translucent);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--card-shadow);
+	animation: fade-up 0.5s ease backwards;
+}
+
+@media (min-width: 992px) {
+	.book-detail {
+		padding: 2.5rem;
+	}
+
+	.swap-panel {
+		position: sticky;
+		top: 100px;
+		padding: 2rem;
+		animation-delay: 0.1s;
+	}
+}
+
+.book-detail__title {
+	margin: 0 0 0.35rem;
+	font-size: clamp(1.9rem, 4.5vw, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
+.book-detail__author {
+	margin: 0;
+	color: var(--bs-secondary-color);
+	font-size: 1.1rem;
+	font-style: italic;
+}
+
+.book-detail__description {
+	margin: 0;
+	line-height: 1.7;
+	white-space: pre-line;
+}
+
+.book-detail__meta {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.book-detail__meta dt {
+	color: var(--bs-secondary-color);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.book-detail__meta dd {
+	margin: 0.15rem 0 0;
+	overflow-wrap: anywhere;
+	font-weight: 600;
+}
+
+.swap-panel {
+	gap: 1rem;
+	border-top: 4px solid var(--brand);
+}
+
+.swap-panel__title {
+	margin: 0;
+	font-size: 1.35rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.swap-panel__text {
+	margin: 0;
+	color: var(--bs-secondary-color);
+}
+
+.swap-panel__placeholder {
+	margin: 0;
+	padding: 1.5rem 1rem;
+	color: var(--bs-secondary-color);
+	text-align: center;
+	border: 1px dashed var(--bs-border-color);
+	border-radius: 0.75rem;
+}
+
+.swap-panel .form-select {
+	padding-top: 0.7rem;
+	padding-bottom: 0.7rem;
+	background-color: var(--page-bg);
+	border-radius: 0.75rem;
+}
+
 /* ---------- Forme ---------- */
 
 .page-title {

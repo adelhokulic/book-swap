@@ -4,6 +4,7 @@ import {
 	collection,
 	deleteDoc,
 	doc,
+	getDoc,
 	getDocs,
 } from "firebase/firestore";
 
@@ -23,4 +24,16 @@ export const getBooks = async () => {
 export const deleteBook = async (bookId) => {
 	const response = doc(database, "books", bookId);
 	await deleteDoc(response);
+};
+
+export const getBook = async (bookId) => {
+	const response = doc(database, "books", bookId);
+	const responseData = await getDoc(response);
+	if (!responseData.exists()) {
+		return false;
+	}
+	return {
+		id: responseData.id,
+		...responseData.data(),
+	};
 };
