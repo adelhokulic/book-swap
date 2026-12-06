@@ -7,17 +7,19 @@ const AuthGuard = ({ children }) => {
 	const { loggedIn } = useAuth();
 	const path = window.location.pathname;
 	const isPagePublic = path === "/user/login" || path === "/user/register";
+
 	useEffect(() => {
 		if (loggedIn && isPagePublic) {
 			window.location.href = "/";
 		}
+	}, []);
+
+	useEffect(() => {
 		if (!loggedIn && !isPagePublic) {
 			window.location.href = "/user/login";
 		}
 	}, [loggedIn]);
-	if (loggedIn && isPagePublic) {
-		return null;
-	}
+
 	if (!loggedIn && !isPagePublic) {
 		return null;
 	}
