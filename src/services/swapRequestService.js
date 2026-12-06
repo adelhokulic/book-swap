@@ -11,3 +11,10 @@ export const getRequests = async () => {
 		return { id: req.id, ...req.data() };
 	});
 };
+
+// TODO (dio 2): declineRequest(requestId) → updateDoc na doc(... "requests", requestId)
+//   sa { status: "declined" }
+
+// TODO (dio 2): acceptRequest(request) — dobićeš detaljne korake kad dođemo do toga
+//   (zahtjev → "accepted", obje knjige → available: false, ostali pending zahtjevi
+//    za te dvije knjige → "declined")
