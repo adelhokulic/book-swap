@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { useAuth } from "@/app/context/authContext";
 import { useState } from "react";
 import { getUserProfile } from "@/services/userService";
-import { addBook } from "@/services/bookService";
+import { addBook, updateBook } from "@/services/bookService";
 import { textValidator } from "@/validators/helpers";
 
 const BookForm = ({ book }) => {
@@ -29,24 +29,46 @@ const BookForm = ({ book }) => {
 
 	const saveBook = async (values) => {
 		try {
-			const userProfile = await getUserProfile(user.uid);
-			if (!userProfile) {
-				setErrorMessage("Could not load your profile. Please log in again.");
-				return;
+			if (book) {
+				await updateBook(book.id, {
+					title: values.title,
+					author: values.author,
+					genre: values.genre,
+					condition: values.condition,
+					description: values.description,
+				});
+			} else {
+				const userProfile = await getUserProfile(user.uid);
+				if (!userProfile) {
+					setErrorMessage("Could not load your profile. Please log in again.");
+					return;
+				}
+				await addBook({
+					...values,
+					owner: user.uid,
+					ownerEmail: user.email,
+					city: userProfile.city,
+					available: true,
+				});
 			}
-
-			await addBook({
-				...values,
-				owner: user.uid,
-				ownerEmail: user.email,
-				city: userProfile.city,
-				available: true,
-			});
 			window.location.href = "/my-books";
 		} catch (error) {
 			setErrorMessage("Could not save the book. Please try again.");
 		}
 	};
+
+	if (book && book.owner !== user.uid) {
+		return (
+			<div className="form-card">
+				<Alert variant="warning" className="mb-3">
+					You can only edit your own books.
+				</Alert>
+				<Button variant="outline-primary" href="/my-books">
+					Go to My Books
+				</Button>
+			</div>
+		);
+	}
 
 	return (
 		<Form
@@ -166,8 +188,7 @@ const BookForm = ({ book }) => {
 			)}
 
 			<Button disabled={isSubmitting} type="submit" size="lg">
-				{/* TODO (kasnije, za edit): book ? "Save Changes" : "Add Book" */}
-				Add Book
+				{isSubmitting ? "Saving..." : book ? "Save Changes" : "Add Book"}
 			</Button>
 		</Form>
 	);

@@ -6,6 +6,7 @@ import {
 	doc,
 	getDoc,
 	getDocs,
+	updateDoc,
 } from "firebase/firestore";
 
 export const addBook = async (book) =>
@@ -36,4 +37,7 @@ export const getBook = async (bookId) => {
 		id: responseData.id,
 		...responseData.data(),
 	};
+};
+export const updateBook = async (bookId, updatedFields) => {
+	await updateDoc(doc(database, "books", bookId), updatedFields);
 };
