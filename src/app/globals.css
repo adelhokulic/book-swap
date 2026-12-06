@@ -687,6 +687,34 @@ a {
 	border-radius: 0.75rem;
 }
 
+.swap-status {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.85rem;
+	padding: 1.1rem 1.15rem;
+	background: var(--page-bg);
+	border: 1px solid var(--bs-border-color-translucent);
+	border-radius: 0.75rem;
+}
+
+.swap-status--center {
+	flex-direction: row;
+	align-items: center;
+	color: var(--bs-secondary-color);
+}
+
+.swap-status__text {
+	margin: 0;
+	font-weight: 600;
+}
+
+.swap-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
 .swap-panel .form-select {
 	padding-top: 0.7rem;
 	padding-bottom: 0.7rem;

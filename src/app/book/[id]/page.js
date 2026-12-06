@@ -3,8 +3,7 @@ import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Badge from "react-bootstrap/Badge";
-// TODO: importuj ProposeSwap (kad ga napraviš u dijelu 2)
-
+import ProposeSwap from "@/components/ProposeSwap";
 export const dynamic = "force-dynamic";
 
 const SingleBookPage = async ({ params }) => {
@@ -60,9 +59,7 @@ const SingleBookPage = async ({ params }) => {
 						<p className="swap-panel__text">
 							Offer one of your books in exchange for this one.
 						</p>
-						{/* TODO (dio 2): ovdje ide <ProposeSwap book={book} />
-						    — sve ostalo (select, dugme, poruke) je unutar te komponente */}
-						<p className="swap-panel__placeholder">ProposeSwap goes here</p>
+						<ProposeSwap book={book} />
 					</aside>
 				</Col>
 			</Row>
