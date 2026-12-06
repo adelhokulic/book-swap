@@ -9,7 +9,11 @@ import Alert from "react-bootstrap/Alert";
 import RequestCard from "@/components/RequestCard";
 import { useAuth } from "../context/authContext";
 import { useEffect, useState } from "react";
-import { getRequests } from "@/services/swapRequestService";
+import {
+	acceptRequest,
+	declineRequest,
+	getRequests,
+} from "@/services/swapRequestService";
 
 const MyRequests = () => {
 	const { user } = useAuth();
@@ -43,10 +47,20 @@ const MyRequests = () => {
 	);
 
 	const handleDecline = async (request) => {
-		window.location.reload();
+		try {
+			await declineRequest(request.id);
+			window.location.reload();
+		} catch (error) {
+			window.alert("Could not decline the request. Please try again.");
+		}
 	};
 	const handleAccept = async (request) => {
-		window.location.reload();
+		try {
+			await acceptRequest(request);
+			window.location.reload();
+		} catch (error) {
+			window.alert("Could not accept the request. Please try again.");
+		}
 	};
 
 	return (

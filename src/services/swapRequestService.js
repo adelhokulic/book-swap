@@ -1,5 +1,12 @@
 import { database } from "@/app/firebase";
-import { addDoc, collection, getDocs } from "firebase/firestore";
+import {
+	addDoc,
+	collection,
+	doc,
+	getDocs,
+	updateDoc,
+	writeBatch,
+} from "firebase/firestore";
 
 export const addRequest = async (request) => {
 	await addDoc(collection(database, "requests"), request);
@@ -12,9 +19,36 @@ export const getRequests = async () => {
 	});
 };
 
-// TODO (dio 2): declineRequest(requestId) → updateDoc na doc(... "requests", requestId)
-//   sa { status: "declined" }
+export const declineRequest = async (requestId) => {
+	await updateDoc(doc(database, "requests", requestId), {
+		status: "declined",
+	});
+};
 
-// TODO (dio 2): acceptRequest(request) — dobićeš detaljne korake kad dođemo do toga
-//   (zahtjev → "accepted", obje knjige → available: false, ostali pending zahtjevi
-//    za te dvije knjige → "declined")
+export const acceptRequest = async (request) => {
+	const allRequests = await getRequests();
+	const swapBooks = [request.bookId, request.offeredBookId];
+	const otherRequests = allRequests.filter(
+		(req) =>
+			req.id !== request.id &&
+			req.status === "pending" &&
+			(swapBooks.includes(req.bookId) || swapBooks.includes(req.offeredBookId)),
+	);
+	const batch = writeBatch(database);
+	batch.update(doc(database, "requests", request.id), {
+		status: "accepted",
+	});
+	batch.update(doc(database, "books", request.bookId), {
+		available: false,
+	});
+	batch.update(doc(database, "books", request.offeredBookId), {
+		available: false,
+	});
+	otherRequests.forEach((req) =>
+		batch.update(doc(database, "requests", req.id), {
+			status: "declined",
+		}),
+	);
+
+	await batch.commit();
+};
