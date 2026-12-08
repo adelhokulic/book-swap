@@ -62,6 +62,13 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
   - all other pending requests for either of the two books are declined
 - Either every change is saved or none is, so the data can never end up half updated
 
+**Chat**
+- After a swap is accepted, a **Messages** button opens a chat between the two users (`/requests/[id]`), so they can agree where and when to meet
+- Messages are stored in a `messages` subcollection inside the request, so every chat stays together
+- New messages appear right away for both users, without a page refresh, using Firestore's `onSnapshot`. The listener is removed in the `useEffect` cleanup when the user leaves the page
+- Your own messages are shown on the right and the other person's on the left, oldest first, with the time
+- Only the two people in the swap can read the chat, and they can only write after the swap is accepted
+
 **Firestore security rules**
 - The rules in [`firestore.rules`](firestore.rules) protect the data on the database side, not only in the UI
 - Books can be read by anyone, because the home and book pages load them in server components. Only the owner can edit or delete a book, and the owner can't be changed
@@ -69,7 +76,8 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 - A request can only be sent in your own name, never for your own book, and always as `pending`
 - Only the owner can accept or decline a request, and only while it is `pending`. Only the `status` field can change
 - Other users may only mark a book as swapped or decline a request when it is part of an accepted swap. The rule uses `getAfter` to check that the book is unavailable after the batch
-- Nobody can delete requests or profiles
+- Only the two people in a swap can read its messages, and they can only write in their own name after the swap is accepted. The rule reads the parent request with `get`
+- Nobody can delete requests or profiles, or change and delete messages
 
 **Forms and validation**
 - All forms use React Hook Form with `mode: "onBlur"`, so errors appear when a field loses focus
@@ -102,6 +110,7 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 | `users` | user's `uid` | `id`, `name`, `city` |
 | `books` | auto | `title`, `author`, `genre`, `condition`, `description`, `owner`, `ownerEmail`, `city`, `available` |
 | `requests` | auto | `bookId`, `bookTitle`, `ownerId`, `ownerEmail`, `requesterId`, `requesterEmail`, `offeredBookId`, `offeredBookTitle`, `status` (`pending` / `accepted` / `declined`), `createdAt` |
+| `requests/{id}/messages` | auto | `text`, `senderId`, `senderEmail`, `createdAt` |
 
 ## Getting started
 
@@ -164,12 +173,13 @@ src/
 │   ├── book/add/page.js              add book page
 │   ├── my-books/page.js              current user's books
 │   ├── requests/page.js              received and sent requests, accept and decline
+│   ├── requests/[id]/page.js         chat for an accepted swap
 │   ├── user/login/page.js            login
 │   ├── user/register/page.js         registration with name and city
 │   ├── firebase.js                   Firebase setup (auth and database)
 │   ├── layout.js                     Bootstrap, AuthProvider, AuthGuard and header
 │   └── page.js                       home page, loads available books on the server
-├── components/                       AuthGuard, BookBrowser, BookCard, BookForm,
+├── components/                       AuthGuard, BookBrowser, BookCard, BookForm, Chat,
 │                                     DeleteButton, Header, ProposeSwap, RequestCard
 ├── services/                         Firestore functions for books, users
 │                                     and swap requests
@@ -188,11 +198,11 @@ firestore.rules                       Firestore security rules
 - Finding a race condition: the auth guard redirected right after sign-up and interrupted saving the user profile
 - Filtering and searching data with derived values and a debounced search term
 - Writing Firestore security rules: `resource.data` (before) vs `request.resource.data` (after), allowing only certain fields to change, and why rules are not filters
+- Listening to live data with `onSnapshot` and a subcollection, and stopping the listener in the `useEffect` cleanup
 - Deploying a Next.js app with environment variables on Vercel, and reading a failed build log to find a missing variable
 
 ## Possible improvements
 
-- Messages between users after a swap is accepted
 - Ratings for users after a completed swap
 
 ## Author
