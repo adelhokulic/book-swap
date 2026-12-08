@@ -69,6 +69,11 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 - Your own messages are shown on the right and the other person's on the left, oldest first, with the time
 - Only the two people in the swap can read the chat, and they can only write after the swap is accepted
 
+**Ratings**
+- After an accepted swap, each user can rate the other person once, from 1 to 5 stars, in the chat
+- The rating document ID is built from the request and the rater (`requestId_raterId`) and saved with `setDoc`, so the same person can't rate the same swap twice
+- The book page shows the owner's average rating and the number of ratings, calculated with `reduce` (for example `★ 4.5 (2 ratings)`), or "No ratings yet"
+
 **Firestore security rules**
 - The rules in [`firestore.rules`](firestore.rules) protect the data on the database side, not only in the UI
 - Books can be read by anyone, because the home and book pages load them in server components. Only the owner can edit or delete a book, and the owner can't be changed
@@ -77,7 +82,8 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 - Only the owner can accept or decline a request, and only while it is `pending`. Only the `status` field can change
 - Other users may only mark a book as swapped or decline a request when it is part of an accepted swap. The rule uses `getAfter` to check that the book is unavailable after the batch
 - Only the two people in a swap can read its messages, and they can only write in their own name after the swap is accepted. The rule reads the parent request with `get`
-- Nobody can delete requests or profiles, or change and delete messages
+- Ratings can be read by anyone (the book page is a server component). A rating can only be created by a person in an accepted swap, in their own name, with 1 to 5 stars and the expected document ID
+- Nobody can delete requests or profiles, or change and delete messages and ratings
 
 **Forms and validation**
 - All forms use React Hook Form with `mode: "onBlur"`, so errors appear when a field loses focus
@@ -111,6 +117,7 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 | `books` | auto | `title`, `author`, `genre`, `condition`, `description`, `owner`, `ownerEmail`, `city`, `available` |
 | `requests` | auto | `bookId`, `bookTitle`, `ownerId`, `ownerEmail`, `requesterId`, `requesterEmail`, `offeredBookId`, `offeredBookTitle`, `status` (`pending` / `accepted` / `declined`), `createdAt` |
 | `requests/{id}/messages` | auto | `text`, `senderId`, `senderEmail`, `createdAt` |
+| `ratings` | `requestId_raterId` | `requestId`, `raterId`, `ratedUserId`, `stars`, `createdAt` |
 
 ## Getting started
 
@@ -203,7 +210,12 @@ firestore.rules                       Firestore security rules
 
 ## Possible improvements
 
-- Ratings for users after a completed swap
+- Read only the current user's requests with a Firestore `query` and `where`, so the rules can limit reading requests to the two people in a swap
+- Check in the rules that `ratedUserId` is the other person in the swap
+- Book cover images with Firebase Storage
+- Scroll the chat to the newest message automatically
+- Tests for the services and the main flows
+- Migration to TypeScript
 
 ## Author
 

@@ -155,7 +155,7 @@ const Chat = ({ requestId }) => {
 					<span className="request-card__label">Chat with</span>
 					<h1 className="chat-card__title">{otherPerson}</h1>
 					<p className="chat-card__swap">
-						You give <strong>{youGive}</strong> ⇄ You get
+						You give <strong>{youGive}</strong> ⇄ You get{" "}
 						<strong>{youGet}</strong>
 					</p>
 				</header>
