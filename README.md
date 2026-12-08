@@ -1,74 +1,84 @@
-# BookSwap
+# BookSwap – Book Exchange Platform
 
-A platform where readers swap books with each other. Add the books you are willing to give away, browse books from other readers, and propose a swap by offering one of your own.
+A platform where readers swap books with each other, built with the Next.js App Router and Firebase. Users add the books they are willing to give away, browse books from other readers by genre and city, and propose a swap by offering one of their own books. The owner can accept or decline the request, and an accepted swap marks both books as swapped.
 
-**Live demo:** https://book-swap-taupe.vercel.app
+**Live demo:** [book-swap-taupe.vercel.app](https://book-swap-taupe.vercel.app)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-EC5990?logo=reacthookform&logoColor=white)
+![React Bootstrap](https://img.shields.io/badge/React_Bootstrap-2-7952B3?logo=bootstrap&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth_%26_Firestore-FFCA28?logo=firebase&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
+
+Built as the final project of the ITMentorstva frontend mentorship program. It is one of the projects in my portfolio: [adelhokulic/cv-portfolio](https://github.com/adelhokulic/cv-portfolio).
+
+---
 
 ## Features
 
-- **Authentication**: register and log in with email and password (Firebase Auth). A user profile with name and city is created on registration.
-- **Protected pages**: logged-out users are redirected to the login page, and logged-in users are redirected away from login and register.
-- **My Books**: add, edit and delete your own books (title, author, genre, condition, description).
-- **Browse**: see available books from other users, filter by genre and city, and search by title (debounced).
-- **Propose a swap**: on a book's page, pick one of your available books and send a request. You can't request your own book or send a duplicate request.
-- **My Requests**: see received and sent requests with their status. The owner can accept or decline. Accepting marks both books as swapped and automatically declines all other pending requests for those two books (done in a single Firestore batch).
+**Login and registration**
+- Registration and login with email and password through Firebase Authentication (`/user/register`, `/user/login`)
+- On registration, a user profile with name and city is saved in the `users` collection, with the user's `uid` as the document ID (`setDoc`)
+- Clear error messages for each Firebase error code (email already in use, wrong credentials, too many attempts, network error …)
+- The logged-in user is shared through React Context (`AuthProvider` with a `useAuth` hook and `onAuthStateChanged`)
+- `AuthGuard` sends logged-out users to the login page, and logged-in users away from login and register
+- Header with links, the user's email and a logout button
+
+**My books (CRUD in Cloud Firestore)**
+- **Create** – a form with title, author, genre, condition and description (`/book/add`). The owner, their email and city are added automatically
+- **Read** – "My Books" lists only the current user's books, with an Available / Swapped badge
+- **Update** – an edit page with the form filled with the current data (`/book/[id]/edit`). Only the owner can edit a book, and only the form fields are saved with `updateDoc`
+- **Delete** – a delete button with a confirmation dialog (`deleteDoc`)
+- Loading, error and empty states on every list
+
+**Browse books**
+- The home page shows available books from other users
+- Filters by genre and city, and a search by title
+- The search uses a debounce with `setTimeout`, so the list is filtered only after the user stops typing
+- The visible list is a derived value calculated from the filters on every render, not stored in state
+- "Clear filters" button and a result counter
+
+**Propose a swap**
+- The book page (`/book/[id]`) shows the details, and a panel where the user picks one of their available books and sends a swap request
+- The panel shows the right state for each case: your own book (with Edit and Delete), a book that is already swapped, loading, a request already sent, or no books to offer (with a link to add one)
+- You can't request your own book, and you can't send a second request while one is still pending
+
+**My requests**
+- Received and sent requests on one page (`/requests`), each card shows who it's from or to, what you give and what you get, the status and the date
+- The owner can **accept** or **decline** a pending request
+- Accepting a request in one Firestore **batch** (`writeBatch`):
+  - the request becomes `accepted`
+  - both books are marked as not available
+  - all other pending requests for either of the two books are declined
+- Either every change is saved or none is, so the data can never end up half updated
+
+**Forms and validation**
+- All forms use React Hook Form with `mode: "onBlur"`, so errors appear when a field loses focus
+- Text values are trimmed with `setValueAs`, and shared rules live in `src/validators`
+- Errors are shown under each input with React Bootstrap (`isInvalid` and `Form.Control.Feedback`)
+- Submit buttons are disabled while the form is sending (`isSubmitting`)
+
+**Design**
+- Layout and components built with React Bootstrap (`Container`, `Row`, `Col`, `Card`, `Form`, `Navbar`, `Badge`, `Alert`, `Spinner`)
+- Warm color palette with an orange accent, rounded cards and fade-in animations
+- Responsive grid with 1, 2 or 3 columns, mobile first, with a collapsible navbar on smaller screens
+- Dark theme that follows the system setting
+- Animations are turned off for users who enable "Reduce motion"
 
 ## Tech stack
 
-- [Next.js](https://nextjs.org) 16 (App Router)
-- React 19
-- [React Bootstrap](https://react-bootstrap.netlify.app) and Bootstrap 5
-- [React Hook Form](https://react-hook-form.com) for forms and validation
-- Firebase Authentication and Cloud Firestore
-- Deployed on [Vercel](https://vercel.com)
+| Area | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router, server and client components) |
+| UI | React 19, React Bootstrap 2, Bootstrap 5 |
+| Forms | React Hook Form 7 |
+| Authentication | Firebase Authentication (email and password) |
+| Database | Cloud Firestore |
+| Deployment | Vercel |
 
-## Running locally
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/adelhokulic/book-swap.git
-cd book-swap
-npm install
-```
-
-### 2. Set up Firebase
-
-1. Create a project in the [Firebase console](https://console.firebase.google.com).
-2. **Authentication** → enable the **Email/Password** sign-in method.
-3. **Firestore Database** → create a database. The collections are created automatically when the app writes to them.
-4. **Project settings** → add a web app and copy its config values.
-
-### 3. Add environment variables
-
-Create a `.env` file in the project root:
-
-```env
-NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-NEXT_PUBLIC_FIREBASE_APP_ID=
-```
-
-The `.env` file is listed in `.gitignore` and should never be committed.
-
-### 4. Start the dev server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Deployment
-
-1. Import the GitHub repository into Vercel.
-2. Add the same six `NEXT_PUBLIC_FIREBASE_*` variables in **Settings → Environment Variables**, then redeploy.
-3. In Firebase, add the Vercel domain under **Authentication → Settings → Authorized domains**.
-
-## Data model (Firestore)
+## Data model
 
 | Collection | Document ID | Fields |
 | --- | --- | --- |
@@ -76,23 +86,99 @@ Open [http://localhost:3000](http://localhost:3000).
 | `books` | auto | `title`, `author`, `genre`, `condition`, `description`, `owner`, `ownerEmail`, `city`, `available` |
 | `requests` | auto | `bookId`, `bookTitle`, `ownerId`, `ownerEmail`, `requesterId`, `requesterEmail`, `offeredBookId`, `offeredBookTitle`, `status` (`pending` / `accepted` / `declined`), `createdAt` |
 
+## Getting started
+
+1. Clone the repository and install the dependencies:
+
+   ```bash
+   git clone https://github.com/adelhokulic/book-swap.git
+   cd book-swap
+   npm install
+   ```
+
+2. Create a `.env` file in the project root with your Firebase config (see below):
+
+   ```env
+   NEXT_PUBLIC_FIREBASE_API_KEY=
+   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+   NEXT_PUBLIC_FIREBASE_APP_ID=
+   ```
+
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000), register an account and add your first book.
+
+To try a swap, register a second account in a private (incognito) window, add a book there too, and propose a swap between the two accounts.
+
+### Setting up Firebase
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com) and add a web app
+2. Turn on **Authentication → Email/Password**
+3. Create a **Firestore Database**. The `users`, `books` and `requests` collections are created automatically when the app saves the first document
+4. Copy the config values of your web app into `.env`
+
+The `.env` file is listed in `.gitignore`, so the keys are never pushed to GitHub.
+
+## Deployment
+
+The app is deployed on Vercel:
+
+1. Import the GitHub repository into Vercel
+2. Add the six `NEXT_PUBLIC_FIREBASE_*` variables in **Settings → Environment Variables**, then redeploy
+3. Add the Vercel domain in Firebase under **Authentication → Settings → Authorized domains**
+
+Every `git push` to `main` starts a new deployment automatically.
+
 ## Project structure
 
 ```
 src/
 ├── app/
-│   ├── firebase.js              # Firebase initialization
-│   ├── context/authContext.js   # AuthProvider and useAuth hook
-│   ├── layout.js                # AuthProvider, AuthGuard and Header
-│   ├── page.js                  # Browse (home)
-│   ├── user/login, user/register
-│   ├── my-books/                # Current user's books
-│   ├── book/add/                # Add a book
-│   ├── book/[id]/               # Book details and swap proposal
-│   ├── book/[id]/edit/          # Edit a book
-│   └── requests/                # Received and sent swap requests
-├── components/                  # AuthGuard, Header, BookForm, BookCard, BookBrowser, ProposeSwap, RequestCard, DeleteButton
-├── services/                    # Firestore functions (books, users, swap requests)
-├── validators/                  # Form validation rules
-└── data.js                      # Genres, cities and conditions
+│   ├── context/authContext.js        logged-in user (AuthProvider, useAuth)
+│   ├── book/[id]/page.js             book details with the swap panel
+│   ├── book/[id]/edit/page.js        edit book page
+│   ├── book/add/page.js              add book page
+│   ├── my-books/page.js              current user's books
+│   ├── requests/page.js              received and sent requests, accept and decline
+│   ├── user/login/page.js            login
+│   ├── user/register/page.js         registration with name and city
+│   ├── firebase.js                   Firebase setup (auth and database)
+│   ├── layout.js                     Bootstrap, AuthProvider, AuthGuard and header
+│   └── page.js                       home page, loads available books on the server
+├── components/                       AuthGuard, BookBrowser, BookCard, BookForm,
+│                                     DeleteButton, Header, ProposeSwap, RequestCard
+├── services/                         Firestore functions for books, users
+│                                     and swap requests
+├── validators/                       shared form validation rules
+└── data.js                           genres, cities and book conditions
 ```
+
+## What I learned
+
+- Planning a Firestore data model with three related collections, and saving copies of titles and emails in a request so the requests page doesn't need extra reads
+- Creating a document with my own ID (`setDoc` with the user's `uid`) instead of an automatic one
+- Updating several documents at once with `writeBatch`, so related changes succeed or fail together
+- Splitting a page into a server component that loads data and client components that need the logged-in user, state or `onClick`
+- Showing a different UI for each state of a component (loading, own book, already requested, no books, form) with early returns, while keeping all hooks above them
+- Finding a race condition: the auth guard redirected right after sign-up and interrupted saving the user profile
+- Filtering and searching data with derived values and a debounced search term
+- Deploying a Next.js app with environment variables on Vercel, and reading a failed build log to find a missing variable
+
+## Possible improvements
+
+- Firestore security rules, so users can only change their own books and requests
+- Messages between users after a swap is accepted
+- Ratings for users after a completed swap
+- Sorting requests by date, with the newest first
+
+## Author
+
+**Adel Hokulić**
+GitHub: [@adelhokulic](https://github.com/adelhokulic)
