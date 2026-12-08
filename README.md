@@ -4,6 +4,14 @@ A platform where readers swap books with each other, built with the Next.js App 
 
 **Live demo:** [book-swap-taupe.vercel.app](https://book-swap-taupe.vercel.app)
 
+**Demo account** (no need to register):
+
+| Email | Password |
+| --- | --- |
+| `user@user.com` | `user123` |
+
+The same login details are shown on the login page.
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-EC5990?logo=reacthookform&logoColor=white)
@@ -113,7 +121,7 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
    npm run dev
    ```
 
-4. Open [http://localhost:3000](http://localhost:3000), register an account and add your first book.
+4. Open [http://localhost:3000](http://localhost:3000) and register an account. The demo account above exists only in my Firebase project, so with your own project you need to register.
 
 To try a swap, register a second account in a private (incognito) window, add a book there too, and propose a swap between the two accounts.
 

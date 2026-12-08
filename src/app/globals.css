@@ -922,3 +922,46 @@ a {
 	font-size: 0.85rem;
 	color: var(--bs-secondary-color);
 }
+
+/* ---------- Demo nalog (login) ---------- */
+
+.demo-account {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin-bottom: 1.25rem;
+	padding: 0.9rem 1rem;
+	font-size: 0.9rem;
+	color: var(--bs-secondary-color);
+	background: var(--page-bg);
+	border: 1px dashed var(--brand);
+	border-radius: 0.75rem;
+}
+
+.demo-account__title {
+	font-weight: 700;
+	color: var(--bs-body-color);
+}
+
+.demo-account__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.5rem;
+	margin: 0.35rem 0 0;
+}
+
+.demo-account__list div {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.demo-account__list dt {
+	font-weight: 600;
+}
+
+.demo-account__list dd {
+	margin: 0;
+	font-family: var(--font-geist-mono), monospace;
+	color: var(--bs-body-color);
+	user-select: all;
+}

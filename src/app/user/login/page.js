@@ -48,6 +48,21 @@ const LoginUser = () => {
 				<h1 className="page-title">Login</h1>
 				<p className="auth-subtitle">Welcome back. Log in to swap books.</p>
 
+				<div className="demo-account">
+					<span className="demo-account__title">Just looking around?</span>
+					<span>Use the demo account:</span>
+					<dl className="demo-account__list">
+						<div>
+							<dt>Email</dt>
+							<dd>user@user.com</dd>
+						</div>
+						<div>
+							<dt>Password</dt>
+							<dd>user123</dd>
+						</div>
+					</dl>
+				</div>
+
 				<Form
 					onSubmit={handleSubmit(loginUser)}
 					noValidate
