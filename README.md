@@ -54,7 +54,7 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
 - You can't request your own book, and you can't send a second request while one is still pending
 
 **My requests**
-- Received and sent requests on one page (`/requests`), each card shows who it's from or to, what you give and what you get, the status and the date
+- Received and sent requests on one page (`/requests`), sorted with the newest first. Each card shows who it's from or to, what you give and what you get, the status and the date
 - The owner can **accept** or **decline** a pending request
 - Accepting a request in one Firestore **batch** (`writeBatch`):
   - the request becomes `accepted`
@@ -184,7 +184,6 @@ src/
 - Firestore security rules, so users can only change their own books and requests
 - Messages between users after a swap is accepted
 - Ratings for users after a completed swap
-- Sorting requests by date, with the newest first
 
 ## Author
 

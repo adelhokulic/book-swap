@@ -29,7 +29,11 @@ const MyRequests = () => {
 					(request) =>
 						request.ownerId === user.uid || request.requesterId === user.uid,
 				);
-				setRequests(myRequests);
+				const sortedRequests = [...myRequests];
+				sortedRequests.sort(
+					(a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+				);
+				setRequests(sortedRequests);
 			} catch (error) {
 				setErrorMessage("Could not load your requests. Please try again.");
 			}
