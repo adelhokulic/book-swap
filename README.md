@@ -62,6 +62,15 @@ Built as the final project of the ITMentorstva frontend mentorship program. It i
   - all other pending requests for either of the two books are declined
 - Either every change is saved or none is, so the data can never end up half updated
 
+**Firestore security rules**
+- The rules in [`firestore.rules`](firestore.rules) protect the data on the database side, not only in the UI
+- Books can be read by anyone, because the home and book pages load them in server components. Only the owner can edit or delete a book, and the owner can't be changed
+- Users can only create or change their own profile
+- A request can only be sent in your own name, never for your own book, and always as `pending`
+- Only the owner can accept or decline a request, and only while it is `pending`. Only the `status` field can change
+- Other users may only mark a book as swapped or decline a request when it is part of an accepted swap. The rule uses `getAfter` to check that the book is unavailable after the batch
+- Nobody can delete requests or profiles
+
 **Forms and validation**
 - All forms use React Hook Form with `mode: "onBlur"`, so errors appear when a field loses focus
 - Text values are trimmed with `setValueAs`, and shared rules live in `src/validators`
@@ -129,7 +138,7 @@ To try a swap, register a second account in a private (incognito) window, add a 
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com) and add a web app
 2. Turn on **Authentication → Email/Password**
-3. Create a **Firestore Database**. The `users`, `books` and `requests` collections are created automatically when the app saves the first document
+3. Create a **Firestore Database**. The `users`, `books` and `requests` collections are created automatically when the app saves the first document. Copy the contents of `firestore.rules` into **Firestore → Rules** and publish them
 4. Copy the config values of your web app into `.env`
 
 The `.env` file is listed in `.gitignore`, so the keys are never pushed to GitHub.
@@ -166,6 +175,7 @@ src/
 │                                     and swap requests
 ├── validators/                       shared form validation rules
 └── data.js                           genres, cities and book conditions
+firestore.rules                       Firestore security rules
 ```
 
 ## What I learned
@@ -177,11 +187,11 @@ src/
 - Showing a different UI for each state of a component (loading, own book, already requested, no books, form) with early returns, while keeping all hooks above them
 - Finding a race condition: the auth guard redirected right after sign-up and interrupted saving the user profile
 - Filtering and searching data with derived values and a debounced search term
+- Writing Firestore security rules: `resource.data` (before) vs `request.resource.data` (after), allowing only certain fields to change, and why rules are not filters
 - Deploying a Next.js app with environment variables on Vercel, and reading a failed build log to find a missing variable
 
 ## Possible improvements
 
-- Firestore security rules, so users can only change their own books and requests
 - Messages between users after a swap is accepted
 - Ratings for users after a completed swap
 
