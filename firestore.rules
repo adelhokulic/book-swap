@@ -11,6 +11,9 @@ service cloud.firestore {
     function bookSwapped(bookId) {
       return getAfter(/databases/$(database)/documents/books/$(bookId)).data.available == false;
     }
+    function swapRequest(requestId) {
+      return get(/databases/$(database)/documents/requests/$(requestId)).data;
+    }
 
     // users
     match /users/{userId} {
@@ -38,6 +41,14 @@ service cloud.firestore {
         allow update: if signedIn() && onlyChanges(["status"]) && resource.data.status == "pending" 
         && ((resource.data.ownerId == request.auth.uid && request.resource.data.status in ["accepted", "declined"])
         || (request.resource.data.status == "declined" && (bookSwapped(resource.data.bookId) || bookSwapped(resource.data.offeredBookId))));
+        match /messages/{messageId} {
+            allow read: if signedIn() && ((swapRequest(requestId).ownerId == request.auth.uid) 
+            || (swapRequest(requestId).requesterId == request.auth.uid));
+            allow create: if signedIn() && ((swapRequest(requestId).ownerId == request.auth.uid) 
+            || ((swapRequest(requestId).requesterId == request.auth.uid)))
+            && swapRequest(requestId).status == "accepted"
+            && request.resource.data.senderId == request.auth.uid;
+        }
     }
   }
 }

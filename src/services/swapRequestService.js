@@ -3,7 +3,9 @@ import {
 	addDoc,
 	collection,
 	doc,
+	getDoc,
 	getDocs,
+	onSnapshot,
 	updateDoc,
 	writeBatch,
 } from "firebase/firestore";
@@ -51,4 +53,34 @@ export const acceptRequest = async (request) => {
 	);
 
 	await batch.commit();
+};
+
+export const getRequest = async (requestId) => {
+	const response = doc(database, "requests", requestId);
+	const responseData = await getDoc(response);
+	if (!responseData.exists()) {
+		return false;
+	}
+	return {
+		id: responseData.id,
+		...responseData.data(),
+	};
+};
+
+export const addMessage = async (requestId, message) => {
+	const response = collection(database, "requests", requestId, "messages");
+	await addDoc(response, message);
+};
+
+export const listenToMessages = (requestId, callback) => {
+	const data = onSnapshot(
+		collection(database, "requests", requestId, "messages"),
+		(snapshot) => {
+			const messages = snapshot.docs.map((req) => {
+				return { id: req.id, ...req.data() };
+			});
+			callback(messages);
+		},
+	);
+	return data;
 };

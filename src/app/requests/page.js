@@ -122,6 +122,11 @@ const MyRequests = () => {
 													</Button>
 												</>
 											)}
+											{request.status === "accepted" && (
+												<Button size="sm" href={`/requests/${request.id}`}>
+													Messages
+												</Button>
+											)}
 										</RequestCard>
 									</Col>
 								);
@@ -147,7 +152,13 @@ const MyRequests = () => {
 							{sentRequests.map((request) => {
 								return (
 									<Col key={request.id}>
-										<RequestCard type="sent" request={request} />
+										<RequestCard type="sent" request={request}>
+											{request.status === "accepted" && (
+												<Button size="sm" href={`/requests/${request.id}`}>
+													Messages
+												</Button>
+											)}
+										</RequestCard>
 									</Col>
 								);
 							})}
