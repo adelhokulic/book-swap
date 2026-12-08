@@ -3,7 +3,7 @@
 import { deleteBook } from "@/services/bookService";
 import Button from "react-bootstrap/Button";
 
-const DeleteButton = ({ bookId }) => {
+const DeleteButton = ({ size, bookId }) => {
 	const handleDelete = async () => {
 		const areYouSure = window.confirm(
 			"Are you sure you want to delete this book?",
@@ -20,6 +20,7 @@ const DeleteButton = ({ bookId }) => {
 	};
 	return (
 		<Button
+			size={size}
 			variant="outline-danger"
 			type="button"
 			onClick={() => handleDelete()}

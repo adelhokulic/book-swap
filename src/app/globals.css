@@ -1063,3 +1063,70 @@ a {
 .chat-card .alert {
 	margin: 1rem 1.5rem 0;
 }
+
+/* ---------- Ocjene ---------- */
+
+.rating-panel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding: 0.85rem 1.5rem;
+	border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.rating-panel__text {
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--bs-secondary-color);
+}
+
+.rating-panel__stars {
+	font-size: 1.1rem;
+	letter-spacing: 0.1em;
+	color: var(--brand);
+}
+
+.rating-stars {
+	display: flex;
+	gap: 0.15rem;
+}
+
+.rating-star {
+	padding: 0 0.1rem;
+	font-size: 1.6rem;
+	line-height: 1;
+	color: var(--bs-border-color);
+	background: none;
+	border: 0;
+	cursor: pointer;
+	transition: color 0.15s ease, transform 0.15s ease;
+}
+
+/* hover: oboji zvjezdicu ispod miša i sve lijevo od nje */
+.rating-stars:hover .rating-star {
+	color: var(--brand);
+}
+
+.rating-star:hover ~ .rating-star {
+	color: var(--bs-border-color);
+}
+
+.rating-star:hover {
+	transform: scale(1.15);
+}
+
+.rating-star:focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+	border-radius: 0.25rem;
+}
+
+.owner-rating {
+	display: block;
+	margin-top: 0.15rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--brand);
+}

@@ -13,6 +13,7 @@ import {
 	getRequest,
 	listenToMessages,
 } from "@/services/swapRequestService";
+import { addRating, getRatings } from "@/services/ratingService";
 
 const Chat = ({ requestId }) => {
 	const { user } = useAuth();
@@ -20,6 +21,7 @@ const Chat = ({ requestId }) => {
 	const [messages, setMessages] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState("");
+	const [myRating, setMyRating] = useState(null);
 
 	const {
 		register,
@@ -56,6 +58,37 @@ const Chat = ({ requestId }) => {
 	const youGive = isOwner ? request?.bookTitle : request?.offeredBookTitle;
 	const youGet = isOwner ? request?.offeredBookTitle : request?.bookTitle;
 	const otherPerson = isOwner ? request?.requesterEmail : request?.ownerEmail;
+
+	useEffect(() => {
+		const loadData = async () => {
+			try {
+				const responseData = await getRatings();
+				const rating = responseData.find(
+					(data) => data.requestId === requestId && data.raterId === user.uid,
+				);
+				setMyRating(rating);
+			} catch (error) {
+				setErrorMessage("Could not load your rating.");
+			}
+		};
+		loadData();
+	}, [requestId, user]);
+
+	const handleRate = async (stars) => {
+		try {
+			const rating = {
+				requestId: requestId,
+				raterId: user.uid,
+				ratedUserId: isOwner ? request.requesterId : request.ownerId,
+				stars: stars,
+				createdAt: new Date().toISOString(),
+			};
+			await addRating(rating);
+			setMyRating(rating);
+		} catch (error) {
+			setErrorMessage("Could not save your rating. Please try again.");
+		}
+	};
 
 	const sendMessage = async (values) => {
 		try {
@@ -122,10 +155,47 @@ const Chat = ({ requestId }) => {
 					<span className="request-card__label">Chat with</span>
 					<h1 className="chat-card__title">{otherPerson}</h1>
 					<p className="chat-card__swap">
-						You give <strong>{youGive}</strong> ⇄ You get{" "}
+						You give <strong>{youGive}</strong> ⇄ You get
 						<strong>{youGet}</strong>
 					</p>
 				</header>
+
+				<div className="rating-panel">
+					{myRating ? (
+						<p className="rating-panel__text">
+							You rated this swap{" "}
+							<span
+								className="rating-panel__stars"
+								aria-label={`${myRating.stars} out of 5 stars`}
+							>
+								{"★".repeat(myRating.stars) + "☆".repeat(5 - myRating.stars)}
+							</span>
+						</p>
+					) : (
+						<>
+							<span className="rating-panel__text">
+								How was your swap with {otherPerson}?
+							</span>
+							<div
+								className="rating-stars"
+								role="group"
+								aria-label="Rate from 1 to 5"
+							>
+								{[1, 2, 3, 4, 5].map((stars) => (
+									<button
+										onClick={() => handleRate(stars)}
+										key={stars}
+										type="button"
+										className="rating-star"
+										aria-label={`${stars} out of 5`}
+									>
+										★
+									</button>
+								))}
+							</div>
+						</>
+					)}
+				</div>
 
 				<div className="chat-messages">
 					{sortedMessages.length === 0 && (

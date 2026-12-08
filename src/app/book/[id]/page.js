@@ -4,6 +4,7 @@ import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Badge from "react-bootstrap/Badge";
 import ProposeSwap from "@/components/ProposeSwap";
+import { getRatings } from "@/services/ratingService";
 export const dynamic = "force-dynamic";
 
 const SingleBookPage = async ({ params }) => {
@@ -12,6 +13,18 @@ const SingleBookPage = async ({ params }) => {
 	if (!book) {
 		return <h1 className="not-found">This book doesn&apos;t exist</h1>;
 	}
+	const allRatings = await getRatings();
+	const filteredRatings = allRatings.filter(
+		(rating) => book.owner === rating.ratedUserId,
+	);
+	const totalStars = filteredRatings.reduce(
+		(sum, rating) => sum + rating.stars,
+		0,
+	);
+	const ownerRating =
+		filteredRatings.length > 0
+			? (totalStars / filteredRatings.length).toFixed(1)
+			: 0;
 
 	return (
 		<Container as="main" className="page-main">
@@ -48,6 +61,13 @@ const SingleBookPage = async ({ params }) => {
 							<div>
 								<dt>Offered by</dt>
 								<dd>{book.ownerEmail}</dd>
+								<dd>
+									<span className="owner-rating">
+										{filteredRatings.length > 0
+											? `★ ${ownerRating} (${filteredRatings.length} ${filteredRatings.length === 1 ? "rating" : "ratings"})`
+											: "No ratings yet"}
+									</span>
+								</dd>
 							</div>
 						</dl>
 					</article>
